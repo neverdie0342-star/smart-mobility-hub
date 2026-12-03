@@ -1,12 +1,12 @@
 import { useState, useMemo } from 'react';
-import { Bike, BatteryCharging, AlertTriangle, CheckCircle2, Sliders, Play, Zap, Wrench, Send, Layers } from 'lucide-react';
+import { Bike, BatteryCharging, AlertTriangle, CheckCircle2, Sliders, Play, Zap, Wrench, Send, Layers, LogOut } from 'lucide-react';
 import { WHAT_IF_HISTORY_KEY } from '../../data/initialState.js';
 import { saveStateAtomically } from '../../services/localStorage.js';
 import { runSmartChargingAllocation } from '../charging/chargingLogic.js';
 import { getWhatIfSnapshotKey, runWhatIfSimulation } from '../simulation/whatIfSimulation.js';
 import { normalizeVehiclePlate, getCurrentTimeStr } from '../../utils/formatters.js';
 
-export default function AdminWebDashboard({ state, showToast }) {
+export default function AdminWebDashboard({ state, showToast, onLogout }) {
   const [adminMenu, setAdminMenu] = useState('overview'); // 'overview' | 'charging' | 'whatif' | 'incidents'
   const [selectedChargingHubId, setSelectedChargingHubId] = useState('ktx-a');
 
@@ -924,6 +924,14 @@ export default function AdminWebDashboard({ state, showToast }) {
               </div>
               <span className="text-xs font-semibold text-stone-800">Mai Linh · Vận hành</span>
             </div>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-600 hover:bg-stone-100 transition"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Đăng xuất
+            </button>
           </div>
         </div>
 

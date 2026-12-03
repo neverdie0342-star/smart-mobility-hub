@@ -5,6 +5,7 @@ import { loadStateFromStorage, saveStateAtomically } from './services/localStora
 import { runSmartChargingAllocation } from './features/charging/chargingLogic.js';
 import { normalizeVehiclePlate, getCurrentTimeStr } from './utils/formatters.js';
 import StudentMobileApp from './features/student/StudentMobileApp.jsx';
+import AdminLogin from './features/admin/AdminLogin.jsx';
 import AdminWebDashboard from './features/admin/AdminWebDashboard.jsx';
 
 export default function App() {
@@ -15,6 +16,7 @@ export default function App() {
   }, []);
 
   const [viewMode, setViewMode] = useState(initialMode);
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
   const [appState, setAppState] = useState(() => loadStateFromStorage());
   const [toast, setToast] = useState(null);
   const [nowTick, setNowTick] = useState(Date.now());
@@ -76,7 +78,7 @@ export default function App() {
 
   // SINGLE BACKGROUND WORKER: CHỈ DUY NHẤT TAB ADMIN CHẠY setInterval GHI DỮ LIỆU IOT & HẾT HẠN (FR-NI01)
   useEffect(() => {
-    if (viewMode !== 'ADMIN') return;
+    if (viewMode !== 'ADMIN' || !isAdminAuthenticated) return;
 
     const workerInterval = setInterval(() => {
       const timeStr = getCurrentTimeStr();
@@ -236,7 +238,7 @@ export default function App() {
     }, 3000);
 
     return () => clearInterval(workerInterval);
-  }, [viewMode]);
+  }, [viewMode, isAdminAuthenticated]);
 
   const handleResetDemoData = () => {
     const fresh = JSON.parse(JSON.stringify(INITIAL_STATE));
@@ -266,7 +268,9 @@ export default function App() {
             </div>
             <span className="hidden md:inline text-xs text-stone-400">
               {viewMode === 'ADMIN'
-                ? `IoT Worker: ĐANG CHẠY (Nhịp #${iotPulseCount})`
+                ? isAdminAuthenticated
+                  ? `IoT Worker: ĐANG CHẠY (Nhịp #${iotPulseCount})`
+                  : 'Admin: Chờ đăng nhập'
                 : 'IoT Worker: Chỉ đọc (Chờ Admin sync)'}
             </span>
           </div>
@@ -274,7 +278,10 @@ export default function App() {
           {/* Bộ chuyển đổi góc nhìn */}
           <div className="flex items-center bg-stone-800 p-1 rounded-lg border border-stone-700">
             <button
-              onClick={() => setViewMode('STUDENT')}
+              onClick={() => {
+                setViewMode('STUDENT');
+                setIsAdminAuthenticated(false);
+              }}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition ${
                 viewMode === 'STUDENT'
                   ? 'bg-[#C86D3B] text-white shadow'
@@ -347,11 +354,14 @@ export default function App() {
             nowTick={nowTick}
             showToast={showToast}
           />
-        ) : (
+        ) : isAdminAuthenticated ? (
           <AdminWebDashboard
             state={appState}
             showToast={showToast}
+            onLogout={() => setIsAdminAuthenticated(false)}
           />
+        ) : (
+          <AdminLogin onLogin={() => setIsAdminAuthenticated(true)} />
         )}
       </main>
     </div>
