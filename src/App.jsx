@@ -210,7 +210,7 @@ const INITIAL_STATE = {
     },
     '2411030': createPersonalData('2411030')
   },
-  // Sạc thông minh tại KTX khu A (UC09)
+  // Sạc thông minh tại KTX khu A
   chargingPorts: [
     { id: 'M-C01', hubId: 'metro', status: 'Charging', vehicleId: 'EV-M02', battery: 18, startBattery: 18, powerKw: 3.0, estEnd: '08:10', trickle: false },
     { id: 'M-C02', hubId: 'metro', status: 'Available', vehicleId: null, battery: null, powerKw: 0, estEnd: null, trickle: false },
@@ -232,7 +232,7 @@ const INITIAL_STATE = {
     { id: 'L-C02', hubId: 'library', status: 'Available', vehicleId: null, battery: null, powerKw: 0, estEnd: null, trickle: false }
   ],
   chargingQueue: [],
-  // Lệnh điều phối xe (UC11)
+  // Lệnh điều phối xe
   redistributionOrders: [],
   incidents: [],
   auditLogs: [
@@ -987,7 +987,7 @@ export default function App() {
     return () => clearInterval(uiTimer);
   }, []);
 
-  // SINGLE BACKGROUND WORKER: CHỈ DUY NHẤT TAB ADMIN CHẠY setInterval GHI DỮ LIỆU IOT & HẾT HẠN (FR-NI01, UC15)
+  // SINGLE BACKGROUND WORKER: CHỈ DUY NHẤT TAB ADMIN CHẠY setInterval GHI DỮ LIỆU IOT & HẾT HẠN (FR-NI01)
   useEffect(() => {
     if (viewMode !== 'ADMIN') return;
 
@@ -1371,7 +1371,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
       (vehicleFilter === 'ALL' || v.type.includes(vehicleFilter))
   );
 
-  // UC02: Đặt giữ xe trong 10 phút (Atomic check chống đặt trùng)
+  // Đặt giữ xe trong 10 phút (Atomic check chống đặt trùng)
   const handleReserveVehicle = (vehicle) => {
     if (personalData.activeBooking) {
       showToast('Bạn đang có đơn giữ xe hoặc chuyến đi hiệu lực!', 'error');
@@ -1409,7 +1409,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
             id: `LOG-${Date.now()}`,
             time: getCurrentTimeStr(),
             actor: `Student (${studentUsername})`,
-            action: `UC02: Đặt giữ xe ${targetV.id} tại ${targetH.name} (Mã ${bookingCode})`
+            action: `Đặt giữ xe ${targetV.id} tại ${targetH.name} (Mã ${bookingCode})`
           },
           ...prev.auditLogs
         ].slice(0, 15)
@@ -1438,7 +1438,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
     }
   };
 
-  // UC06: Hủy đặt chỗ
+  // Hủy đặt chỗ
   const handleCancelBooking = () => {
     if (!personalData.activeBooking || personalData.activeBooking.status !== 'Confirmed') return;
     const booking = personalData.activeBooking;
@@ -1468,7 +1468,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
             id: `LOG-${Date.now()}`,
             time: getCurrentTimeStr(),
             actor: `Student (${mssvInput.trim()})`,
-            action: `UC06: Hủy giữ xe ${booking.vehicleId}, giải phóng tài nguyên tại ${booking.hubName}`
+            action: `Hủy giữ xe ${booking.vehicleId}, giải phóng tài nguyên tại ${booking.hubName}`
           },
           ...prev.auditLogs
         ].slice(0, 15)
@@ -1479,7 +1479,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
     showToast(`Đã hủy đặt chỗ ${booking.id} và giải phóng xe ${booking.vehicleId}.`, 'info');
   };
 
-  // UC03: Quét QR mở khóa & Bắt đầu chuyến đi (UnlockPending -> InUse)
+  // Quét QR mở khóa & Bắt đầu chuyến đi (UnlockPending -> InUse)
   const handleStartTrip = () => {
     if (!personalData.activeBooking) return;
     setIsUnlocking(true);
@@ -1511,7 +1511,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
               id: `LOG-${Date.now()}`,
               time: getCurrentTimeStr(),
               actor: `Student (${mssvInput.trim()})`,
-              action: `UC03: Quét QR mở khóa thành công xe ${b.vehicleId} -> Bắt đầu chuyến đi`
+              action: `Quét QR mở khóa thành công xe ${b.vehicleId} -> Bắt đầu chuyến đi`
             },
             ...prev.auditLogs
           ].slice(0, 15)
@@ -1526,7 +1526,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
     }, 900);
   };
 
-  // UC04: Trả xe tại Hub đích & Kết thúc chuyến đi
+  // Trả xe tại Hub đích & Kết thúc chuyến đi
   const handleReturnVehicle = () => {
     if (!personalData.activeBooking || personalData.activeBooking.status !== 'Active') return;
     const booking = personalData.activeBooking;
@@ -1569,7 +1569,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
             id: `LOG-${Date.now()}`,
             time: getCurrentTimeStr(),
             actor: `Student (${mssvInput.trim()})`,
-            action: `UC04: Trả xe ${booking.vehicleId} tại ${destHub.name} (Pin còn ${newBattery}%)`
+            action: `Trả xe ${booking.vehicleId} tại ${destHub.name} (Pin còn ${newBattery}%)`
           },
           ...prev.auditLogs
         ].slice(0, 15)
@@ -1626,7 +1626,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
             id: `LOG-${Date.now()}`,
             time: getCurrentTimeStr(),
             actor: `PrivateEVOwner (${studentUsername})`,
-            action: `UC07: ${personal.privateParking.plate ? 'Cập nhật' : 'Khai báo'} xe cá nhân ${plate}`
+            action: `${personal.privateParking.plate ? 'Cập nhật' : 'Khai báo'} xe cá nhân ${plate}`
           },
           ...prev.auditLogs
         ].slice(0, 15)
@@ -1660,7 +1660,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
     showToast(`Đã khai báo xe cá nhân ${plate}. Bạn có thể đăng ký chỗ đỗ và sạc.`, 'success');
   };
 
-  // UC07 & UC08: Lưu lịch đỗ xe & đăng ký sạc cá nhân
+  // Lưu lịch đỗ xe & đăng ký sạc cá nhân
   const handleSavePrivateParkingAndCharge = (e) => {
     e.preventDefault();
     if (!declaredPrivateVehicle || isEditingPrivateVehicle) {
@@ -1711,8 +1711,8 @@ function StudentMobileApp({ state, nowTick, showToast }) {
             time: getCurrentTimeStr(),
             actor: `PrivateEVOwner (${mssvInput.trim()})`,
             action: wantsCharging
-              ? `UC07/UC08: Cập nhật lịch đỗ & sạc xe ${personal.privateParking.plate} tại ${targetH?.name}`
-              : `UC07: Cập nhật lịch đỗ xe ${personal.privateParking.plate} tại ${targetH?.name}; không đăng ký sạc`
+              ? `Cập nhật lịch đỗ & sạc xe ${personal.privateParking.plate} tại ${targetH?.name}`
+              : `Cập nhật lịch đỗ xe ${personal.privateParking.plate} tại ${targetH?.name}; không đăng ký sạc`
           },
           ...prev.auditLogs
         ].slice(0, 15)
@@ -1740,7 +1740,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
     showToast('Đã giữ chỗ đỗ theo khung giờ và xếp lịch sạc dự kiến!', 'success');
   };
 
-  // UC16: Check-in / Check-out xe cá nhân tại Hub
+  // Check-in / Check-out xe cá nhân tại Hub
   const handleTogglePrivateCheckIn = () => {
     const curStatus = personalData.privateParking.status;
     if (!declaredPrivateVehicle || isEditingPrivateVehicle) {
@@ -1794,8 +1794,8 @@ function StudentMobileApp({ state, nowTick, showToast }) {
               time: getCurrentTimeStr(),
               actor: `PrivateEVOwner (${studentUsername})`,
               action: personal.privateParking.wantsCharging
-                ? `UC16: Check-in xe ${personal.privateParking.plate} vào ô ${personal.privateParking.slot} -> Đưa yêu cầu sạc vào hàng đợi`
-                : `UC16: Check-in xe ${personal.privateParking.plate} vào ô ${personal.privateParking.slot} -> Chỉ đỗ, không sạc`
+                ? `Check-in xe ${personal.privateParking.plate} vào ô ${personal.privateParking.slot} -> Đưa yêu cầu sạc vào hàng đợi`
+                : `Check-in xe ${personal.privateParking.plate} vào ô ${personal.privateParking.slot} -> Chỉ đỗ, không sạc`
             },
             ...prev.auditLogs
           ].slice(0, 15)
@@ -1842,7 +1842,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
               id: `LOG-${Date.now()}`,
               time: getCurrentTimeStr(),
               actor: `PrivateEVOwner (${studentUsername})`,
-              action: `UC16: Ngắt sạc an toàn & Check-out xe ${personal.privateParking.plate}, giải phóng ô đỗ`
+              action: `Ngắt sạc an toàn & Check-out xe ${personal.privateParking.plate}, giải phóng ô đỗ`
             },
             ...prev.auditLogs
           ].slice(0, 15)
@@ -2345,7 +2345,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
           </>
         )}
 
-        {/* ================= TAB 2: TÌM XE & HUB (UC01 & UC02) ================= */}
+        {/* ================= TAB 2: TÌM XE & HUB () ================= */}
         {activeTab === 'find' && (
           <>
             <div>
@@ -2564,7 +2564,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
           </>
         )}
 
-        {/* ================= TAB 3: LỊCH & CHUYẾN ĐI (UC03 & UC04) ================= */}
+        {/* ================= TAB 3: LỊCH & CHUYẾN ĐI () ================= */}
         {activeTab === 'trips' && (
           <>
             <h1 className="text-xl font-bold text-[#3D2417]">Lịch & Chuyến đi</h1>
@@ -2636,7 +2636,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
                   <div className="space-y-3 pt-1">
                     <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
                       Xe đang mở khóa và di chuyển. Khi tới Hub đích, hãy đỗ vào ô trống và bấm kết
-                      thúc chuyến đi (UC04).
+                      thúc chuyến đi ().
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-[#5C3D2E] mb-1">
@@ -2679,7 +2679,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
           </>
         )}
 
-        {/* ================= TAB 4: ĐỖ XE & SẠC CÁ NHÂN (UC07, UC08, UC16) ================= */}
+        {/* ================= TAB 4: ĐỖ XE & SẠC CÁ NHÂN (, , ) ================= */}
         {activeTab === 'parking' && (
           <>
             <div>
@@ -2941,7 +2941,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
                 type="submit"
                 className="w-full py-2.5 rounded-xl bg-[#C86D3B] hover:bg-[#B25C2E] text-white font-semibold text-xs"
               >
-                Lưu & Cập nhật lịch đỗ / sạc (UC07 & UC08)
+                Lưu & Cập nhật lịch đỗ / sạc
               </button>
             </form>
             ) : (
@@ -2950,7 +2950,7 @@ function StudentMobileApp({ state, nowTick, showToast }) {
               </div>
             )}
 
-            {/* Thao tác Check-in / Check-out tại Hub (UC16) */}
+            {/* Thao tác Check-in / Check-out tại Hub () */}
             <div className="bg-white rounded-2xl p-4 border border-[#EAD9CC] space-y-2.5">
               <div className="text-xs font-bold text-[#3D2417]">
                 Check-in / Check-out tại Hub (Mã {personalData.privateParking.id})
@@ -3049,17 +3049,17 @@ function AdminWebDashboard({ state, showToast }) {
   const [adminMenu, setAdminMenu] = useState('overview'); // 'overview' | 'charging' | 'whatif' | 'incidents'
   const [selectedChargingHubId, setSelectedChargingHubId] = useState('ktx-a');
 
-  // State cho Tạo lệnh điều phối (UC11)
+  // State cho Tạo lệnh điều phối
   const [dispatchSource, setDispatchSource] = useState('ktx-a');
   const [dispatchTarget, setDispatchTarget] = useState('metro');
   const [dispatchCount, setDispatchCount] = useState(4);
 
-  // State cho Sạc thông minh (UC09)
+  // State cho Sạc thông minh ()
   const [overrideVehicle, setOverrideVehicle] = useState('EV-A14');
   const [overrideReason, setOverrideReason] = useState('Yêu cầu nhận xe sớm lúc 08:00');
   const [queueVehicleId, setQueueVehicleId] = useState('');
 
-  // State cho Mô phỏng What-if (UC12 & UC13)
+  // State cho Mô phỏng What-if
   const [scenario, setScenario] = useState('metro_rush');
   const [simDemand, setSimDemand] = useState(8);
   const [simFailureRate, setSimFailureRate] = useState(5);
@@ -3078,7 +3078,7 @@ function AdminWebDashboard({ state, showToast }) {
   const [applyCheck1, setApplyCheck1] = useState(false);
   const [applyCheck2, setApplyCheck2] = useState(false);
 
-  // State cho Sự cố & Bảo trì (UC14)
+  // State cho Sự cố & Bảo trì
   const [selectedIncidentId, setSelectedIncidentId] = useState('SC-024');
   const [showNewIncidentModal, setShowNewIncidentModal] = useState(false);
   const [newIncTitle, setNewIncTitle] = useState('');
@@ -3130,7 +3130,7 @@ function AdminWebDashboard({ state, showToast }) {
     };
   }, [state.hubs]);
 
-  // UC11: Tạo lệnh điều chuyển xe
+  // Tạo lệnh điều chuyển xe
   const executeCreateDispatch = (srcId, dstId, count, sourceNote = 'Tạo thủ công từ Tổng quan') => {
     const qty = Number(count);
     if (!qty || qty <= 0 || srcId === dstId) {
@@ -3195,7 +3195,7 @@ function AdminWebDashboard({ state, showToast }) {
             id: `LOG-${Date.now()}`,
             time: getCurrentTimeStr(),
             actor: 'Mai Linh (Operator)',
-            action: `UC11: Lệnh điều phối ${orderId} chuyển ${qty} xe từ ${src.name} → ${dst.name} (Đang vận chuyển)`
+            action: `Lệnh điều phối ${orderId} chuyển ${qty} xe từ ${src.name} → ${dst.name} (Đang vận chuyển)`
           },
           ...prev.auditLogs
         ].slice(0, 15)
@@ -3210,7 +3210,7 @@ function AdminWebDashboard({ state, showToast }) {
     return true;
   };
 
-  // Xác nhận xe điều phối đã tới Hub đích (Hoàn tất UC11)
+  // Xác nhận xe điều phối đã tới Hub đích
   const handleCompleteDispatchOrder = (orderId) => {
     saveStateAtomically((prev) => {
       const ord = prev.redistributionOrders.find((o) => o.id === orderId);
@@ -3248,7 +3248,7 @@ function AdminWebDashboard({ state, showToast }) {
             id: `LOG-${Date.now()}`,
             time: getCurrentTimeStr(),
             actor: 'Mai Linh (Operator)',
-            action: `UC11: Hoàn tất lệnh ${orderId} — Đã bàn giao ${ord.count} xe vào ${ord.targetName}`
+            action: `Hoàn tất lệnh ${orderId} — Đã bàn giao ${ord.count} xe vào ${ord.targetName}`
           },
           ...prev.auditLogs
         ].slice(0, 15)
@@ -3257,11 +3257,11 @@ function AdminWebDashboard({ state, showToast }) {
     showToast(`Đã xác nhận nhận xe tại Hub đích cho lệnh ${orderId}!`, 'success');
   };
 
-  // UC09: Điều chỉnh ưu tiên hàng đợi sạc (bắt buộc có lý do)
+  // Điều chỉnh ưu tiên hàng đợi sạc (bắt buộc có lý do)
   const handleOverridePriority = (e) => {
     e.preventDefault();
     if (!overrideReason.trim()) {
-      showToast('Bắt buộc nhập lý do khi can thiệp thủ công ưu tiên sạc (UC09)!', 'error');
+      showToast('Bắt buộc nhập lý do khi can thiệp thủ công ưu tiên sạc ()!', 'error');
       return;
     }
     saveStateAtomically((prev) => {
@@ -3291,7 +3291,7 @@ function AdminWebDashboard({ state, showToast }) {
             id: `LOG-${Date.now()}`,
             time: getCurrentTimeStr(),
             actor: 'Mai Linh (Operator)',
-            action: `UC09: Đưa xe ${selectedOverrideVehicle} tại ${selectedChargingHub.name} lên ưu tiên #1 (Lý do: ${overrideReason})`
+            action: `Đưa xe ${selectedOverrideVehicle} tại ${selectedChargingHub.name} lên ưu tiên #1 (Lý do: ${overrideReason})`
           },
           ...prev.auditLogs
         ].slice(0, 15)
@@ -3355,7 +3355,7 @@ function AdminWebDashboard({ state, showToast }) {
             id: `LOG-${Date.now()}`,
             time: getCurrentTimeStr(),
             actor: 'Mai Linh (Operator)',
-            action: `UC09: Xác nhận xe ${vehicle.id} (${vehicle.battery}% pin) đã kết nối tại ${hub.name}; thêm vào hàng đợi sạc`
+            action: `Xác nhận xe ${vehicle.id} (${vehicle.battery}% pin) đã kết nối tại ${hub.name}; thêm vào hàng đợi sạc`
           },
           ...prev.auditLogs
         ].slice(0, 15)
@@ -3442,11 +3442,11 @@ function AdminWebDashboard({ state, showToast }) {
     ? state.redistributionOrders.find(
         (order) =>
           order.id === simulationResult.dispatchOrderId ||
-          order.note === `UC13 từ ${simulationResult.simulationId}`
+          order.note === `từ ${simulationResult.simulationId}`
       )
     : null;
 
-  // UC13: Apply the selected recommendations atomically against the simulated snapshot.
+  // Apply the selected recommendations atomically against the simulated snapshot.
   const handleApplyWhatIfRecommendations = () => {
     if (!simulationResult || simulationIsStale) {
       showToast('Snapshot đã thay đổi hoặc chưa chạy mô phỏng. Hãy chạy lại trước khi áp dụng.', 'error');
@@ -3533,7 +3533,7 @@ function AdminWebDashboard({ state, showToast }) {
               vehicleIds: vehicleIdsForOrder,
               status: 'InTransit',
               createdAt: getCurrentTimeStr(),
-              note: `UC13 từ ${simulationResult.simulationId}`
+              note: `từ ${simulationResult.simulationId}`
             },
             ...next.redistributionOrders
           ]
@@ -3542,7 +3542,7 @@ function AdminWebDashboard({ state, showToast }) {
           id: `LOG-${Date.now()}-WHATIF-DISPATCH`,
           time: getCurrentTimeStr(),
           actor: 'Mai Linh (Operator)',
-          action: `UC13 ${simulationResult.simulationId}: Điều phối ${simTransferCount} xe từ ${source.name} đến ${target.name}`
+          action: `${simulationResult.simulationId}: Điều phối ${simTransferCount} xe từ ${source.name} đến ${target.name}`
         });
       }
 
@@ -3594,7 +3594,7 @@ function AdminWebDashboard({ state, showToast }) {
                 priority: candidates.indexOf(candidate) + 1,
                 status: 'Queued',
                 estStart: 'Ưu tiên từ mô phỏng What-if',
-                reason: `UC13 ${simulationResult.simulationId}: Pin dưới 15%`
+                reason: `${simulationResult.simulationId}: Pin dưới 15%`
               });
               newlyQueuedVehicleIds.add(vehicle.id);
             }
@@ -3621,7 +3621,7 @@ function AdminWebDashboard({ state, showToast }) {
                   ...item,
                   priority: priorities.get(item.id),
                   reason: selectedIds.has(item.vehicleId)
-                    ? `UC13 ${simulationResult.simulationId}: Ưu tiên xe pin dưới 15%`
+                    ? `${simulationResult.simulationId}: Ưu tiên xe pin dưới 15%`
                     : item.reason
                 }
               : item
@@ -3645,7 +3645,7 @@ function AdminWebDashboard({ state, showToast }) {
           id: `LOG-${Date.now()}-WHATIF-CHARGING`,
           time: getCurrentTimeStr(),
           actor: 'Mai Linh (Operator)',
-          action: `UC13 ${simulationResult.simulationId}: Ưu tiên sạc ${simulationResult.chargingRecommendation.length} xe pin dưới 15%`
+          action: `${simulationResult.simulationId}: Ưu tiên sạc ${simulationResult.chargingRecommendation.length} xe pin dưới 15%`
         });
       }
 
@@ -3662,7 +3662,7 @@ function AdminWebDashboard({ state, showToast }) {
 
     const appliedDispatchOrder = applyCheck1
       ? res.state.redistributionOrders.find(
-          (order) => order.note === `UC13 từ ${simulationResult.simulationId}`
+          (order) => order.note === `từ ${simulationResult.simulationId}`
         )
       : null;
     const appliedResult = {
@@ -3697,7 +3697,7 @@ function AdminWebDashboard({ state, showToast }) {
     );
   };
 
-  // UC14: Ghi nhận sự cố mới & tự động cách ly thiết bị
+  // Ghi nhận sự cố mới & tự động cách ly thiết bị
   const handleCreateIncident = (e) => {
     e.preventDefault();
     if (!newIncTitle.trim() || !selectedIncidentAssetId) {
@@ -3771,7 +3771,7 @@ function AdminWebDashboard({ state, showToast }) {
             id: `LOG-${Date.now()}`,
             time: getCurrentTimeStr(),
             actor: 'Mai Linh (Operator)',
-            action: `UC14: Báo cáo sự cố ${newId} (${newIncTitle}) -> Đã cách ly ${selectedIncidentAssetId}`
+            action: `Báo cáo sự cố ${newId} (${newIncTitle}) -> Đã cách ly ${selectedIncidentAssetId}`
           },
           ...prev.auditLogs
         ].slice(0, 15)
@@ -3789,7 +3789,7 @@ function AdminWebDashboard({ state, showToast }) {
     showToast(`Đã ghi nhận sự cố và cách ly thiết bị ${selectedIncidentAssetId}!`, 'success');
   };
 
-  // UC14: Tick checklist an toàn & Khôi phục thiết bị sau kiểm tra đạt
+  // Tick checklist an toàn & Khôi phục thiết bị sau kiểm tra đạt
   const selectedIncident =
     state.incidents.find((i) => i.id === selectedIncidentId) || state.incidents[0];
 
@@ -3847,7 +3847,7 @@ function AdminWebDashboard({ state, showToast }) {
           id: `LOG-${Date.now()}`,
           time: getCurrentTimeStr(),
           actor: 'Maintenance Staff',
-          action: `UC14: Xác minh an toàn & khôi phục thiết bị ${selectedIncident.assetId} (${selectedIncident.id})`
+          action: `Xác minh an toàn & khôi phục thiết bị ${selectedIncident.assetId} (${selectedIncident.id})`
         },
         ...prev.auditLogs
       ].slice(0, 15)
@@ -3968,7 +3968,7 @@ function AdminWebDashboard({ state, showToast }) {
 
         <div className="p-6 flex-1 space-y-6 overflow-y-auto">
           {/* =================================================================
-              PHÂN HỆ 1: TỔNG QUAN VẬN HÀNH (UC10 & UC11)
+              PHÂN HỆ 1: TỔNG QUAN VẬN HÀNH ()
              ================================================================= */}
           {adminMenu === 'overview' && (
             <>
@@ -4081,13 +4081,13 @@ function AdminWebDashboard({ state, showToast }) {
                   </div>
                 </div>
 
-                {/* Khối Tạo lệnh điều phối (UC11) */}
+                {/* Khối Tạo lệnh điều phối () */}
                 <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm flex flex-col justify-between space-y-3">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <h2 className="font-bold text-base text-stone-900">Tạo lệnh điều phối</h2>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">
-                        UC11 · Dispatch
+                        Dispatch
                       </span>
                     </div>
 
@@ -4266,7 +4266,7 @@ function AdminWebDashboard({ state, showToast }) {
           )}
 
           {/* =================================================================
-              PHÂN HỆ 2: SẠC THÔNG MINH (UC09)
+              PHÂN HỆ 2: SẠC THÔNG MINH ()
              ================================================================= */}
           {adminMenu === 'charging' && (
             <>
@@ -4559,7 +4559,7 @@ function AdminWebDashboard({ state, showToast }) {
           )}
 
           {/* =================================================================
-              PHÂN HỆ 3: MÔ PHỎNG WHAT-IF (UC12 & UC13)
+              PHÂN HỆ 3: MÔ PHỎNG WHAT-IF ()
              ================================================================= */}
           {adminMenu === 'whatif' && (
             <>
@@ -4571,7 +4571,7 @@ function AdminWebDashboard({ state, showToast }) {
               </div>
 
               <div className="p-3 rounded-xl bg-[#E3F1EC] border border-[#B8DDD0] text-xs text-[#114B38] font-medium">
-                ℹ️ UC12 · Mô phỏng theo từng phút trên bản sao dữ liệu; chỉ các đề xuất được xác nhận ở UC13 mới thay đổi vận hành.
+                ℹ️ Mô phỏng theo từng phút trên bản sao dữ liệu; chỉ các đề xuất được xác nhận mới thay đổi vận hành.
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -4744,7 +4744,7 @@ function AdminWebDashboard({ state, showToast }) {
 
                       <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm space-y-3">
                         <div>
-                          <h3 className="font-bold text-base text-stone-900">Đề xuất điều phối & sạc (UC13)</h3>
+                          <h3 className="font-bold text-base text-stone-900">Đề xuất điều phối & sạc</h3>
                           <p className="text-[10px] text-stone-500">
                             Chọn và điều chỉnh kế hoạch. Không có thay đổi vận hành cho đến khi xác nhận áp dụng.
                           </p>
@@ -4865,7 +4865,7 @@ function AdminWebDashboard({ state, showToast }) {
           )}
 
           {/* =================================================================
-              PHÂN HỆ 4: SỰ CỐ & BẢO TRÌ (UC14)
+              PHÂN HỆ 4: SỰ CỐ & BẢO TRÌ ()
              ================================================================= */}
           {adminMenu === 'incidents' && (
             <>
@@ -4873,7 +4873,7 @@ function AdminWebDashboard({ state, showToast }) {
                 <div>
                   <h1 className="text-2xl font-bold text-stone-900">Sự cố & Bảo trì</h1>
                   <p className="text-xs text-stone-500">
-                    Theo dõi xử lý, cách ly thiết bị lỗi và xác minh an toàn trước khi đưa trở lại phục vụ (UC14).
+                    Theo dõi xử lý, cách ly thiết bị lỗi và xác minh an toàn trước khi đưa trở lại phục vụ ().
                   </p>
                 </div>
                 <button
